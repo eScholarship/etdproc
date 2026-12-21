@@ -280,8 +280,12 @@ class processQueueImpl:
             try:
                 consts.db.saveQueueLog(packageid, "oaiupdate") 
                 x = OaiUpdate(packageid)
-                x.process()
-                #consts.db.saveQueueStatus(packageid, "done")
+                if x.process():
+                    # Process Replace metadata request 
+                    consts.db.saveQueueStatus(packageid, "remeta")
+                    self._remetaTasks.append(packageid)
+                else:
+                    consts.db.saveQueueStatus(packageid, "done")
             except Exception as e:
                 callstack = traceback.format_exc()
                 print(callstack)
