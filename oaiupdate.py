@@ -51,24 +51,20 @@ class OaiUpdate:
     #
     ########################################
     def process(self):       
+        isRemetaNeeded = False
         if len(self._entries) == 0:
              raise Exception("No harvest entry found!")
         # if there is only one then nothing else to do
-        if len(self._entries) == 1:
-            # then there is nothing to do except mark the item processed
-            consts.db.saveQueueStatus(self._packageid, "done")
-        else:
+        if len(self._entries) > 1:
             self._newValues = json.loads(self._entries[0].attrs)
             self._oldValues = json.loads(self._entries[1].attrs)
             if self.addOaiOverride():
                 print("Found actionble change")
                 self.saveInMerritt()
-                consts.db.saveQueueStatus(self._packageid, "remeta")
-            else:
-                consts.db.saveQueueStatus(self._packageid, "done")
+                isRemetaNeeded = True
 
         consts.db.markOaiProcessed(self._entries[0].identifier, self._entries[0].datestamp)
-        return
+        return isRemetaNeeded
 
     ########################################
     #
